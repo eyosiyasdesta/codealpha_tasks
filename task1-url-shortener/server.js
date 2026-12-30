@@ -5,6 +5,7 @@ const express = require("express");
 const app = express();
 app.use(express.json());
 
+app.use(express.static("public"));
 function isValidUrl(value) {
   try {
     const parsed = new URL(value);

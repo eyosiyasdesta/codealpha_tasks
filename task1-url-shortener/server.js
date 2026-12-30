@@ -3,6 +3,15 @@ const express = require("express");
 const app = express();
 app.use(express.json());
 
+function isValidUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (error) {
+    return false;
+  }
+}
+
 app.get("/health", (req, res) => {
   // send back JSON: status is "ok"
   res.send({ status: "ok" });
@@ -12,6 +21,9 @@ app.post("/shorten", (req, res) => {
 
   if (!url) {
     return res.status(400).json({ error: "url is required" });
+  }
+  if (!isValidUrl(url)) {
+    return res.status(400).json({ error: "url is invalid" });
   }
 
   res.json({ received: url });

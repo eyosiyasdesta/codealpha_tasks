@@ -1,3 +1,5 @@
+const crypto = require("crypto");
+const pool = require("./db");
 require("dotenv").config();
 const express = require("express");
 const app = express();
@@ -16,7 +18,7 @@ app.get("/health", (req, res) => {
   // send back JSON: status is "ok"
   res.send({ status: "ok" });
 });
-app.post("/shorten", (req, res) => {
+app.post("/shorten", async (req, res) => {
   const url = req.body?.url;
 
   if (!url) {
@@ -26,7 +28,14 @@ app.post("/shorten", (req, res) => {
     return res.status(400).json({ error: "url is invalid" });
   }
 
-  res.json({ received: url });
+  const code = crypto.randomBytes(4).toString("hex");
+
+  await pool.query("INSERT INTO urls (code, long_url) VALUES (?, ?)", [
+    code,
+    url,
+  ]);
+
+  res.status(201).json({ shortUrl: `http://localhost:3000/${code}` });
 });
 app.listen(process.env.PORT, () => {
   console.log("Server is running on port " + process.env.PORT);

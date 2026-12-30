@@ -168,6 +168,35 @@ app.get("/registrations/:userId", async (req, res) => {
     res.status(500).json({ error: "something went wrong" });
   }
 });
+app.delete("/registrations/:registrationId", async (req, res) => {
+  const registrationId = Number(req.params.registrationId);
+
+  if (!Number.isInteger(registrationId) || registrationId < 1) {
+    return res.status(400).json({ error: "invalid registration id" });
+  }
+
+  try {
+    // Check whether the registration exists
+    const registrationResult = await pool.query(
+      "SELECT id FROM registrations WHERE id = $1",
+      [registrationId],
+    );
+
+    if (registrationResult.rows.length === 0) {
+      return res.status(404).json({ error: "registration not found" });
+    }
+
+    // Delete the registration
+    await pool.query("DELETE FROM registrations WHERE id = $1", [
+      registrationId,
+    ]);
+
+    res.json({ message: "registration deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "something went wrong" });
+  }
+});
 
 app.use((err, req, res, next) => {
   console.error(err);

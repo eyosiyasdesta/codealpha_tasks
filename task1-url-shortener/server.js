@@ -37,6 +37,18 @@ app.post("/shorten", async (req, res) => {
 
   res.status(201).json({ shortUrl: `http://localhost:3000/${code}` });
 });
+// GET /:code endpoint to redirect to the original URL
+app.get("/:code", async (req, res) => {
+  const [rows] = await pool.query("SELECT long_url FROM urls WHERE code = ?", [
+    req.params.code,
+  ]);
+
+  if (rows.length === 0) {
+    return res.status(404).json({ error: "short link not found" });
+  }
+
+  res.redirect(rows[0].long_url);
+});
 app.listen(process.env.PORT, () => {
   console.log("Server is running on port " + process.env.PORT);
 });

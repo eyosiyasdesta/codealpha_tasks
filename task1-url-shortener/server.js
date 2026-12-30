@@ -49,6 +49,10 @@ app.get("/:code", async (req, res) => {
 
   res.redirect(rows[0].long_url);
 });
+app.use((err, req, res, next) => {
+  console.error(err); // details for YOU
+  res.status(500).json({ error: "something went wrong" });
+});
 app.listen(process.env.PORT, () => {
   console.log("Server is running on port " + process.env.PORT);
 });
